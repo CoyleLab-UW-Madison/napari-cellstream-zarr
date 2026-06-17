@@ -1,0 +1,10 @@
+name: napari-cellstream-zarr
+display_name: Cellstream Zarr Explorer
+contributions:
+  commands:
+    - id: napari-cellstream-zarr.make_explorer
+      python_name: napari_cellstream_zarr:make_explorer
+      title: Create Zarr Explorer
+  widgets:
+    - command: napari-cellstream-zarr.make_explorer
+      display_name: Cellstream Zarr Explorer
