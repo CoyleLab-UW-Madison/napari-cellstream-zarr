@@ -3,8 +3,8 @@ import zarr
 import torch
 import numpy as np
 from qtpy.QtWidgets import (
-    QWidget, QVBoxLayout, QPushButton, QTreeWidget, 
-    QTreeWidgetItem, QFileDialog, QLabel, QHeaderView
+    QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QTreeWidget, 
+    QTreeWidgetItem, QFileDialog, QLabel, QHeaderView, QMenu
 )
 from qtpy.QtCore import Qt
 from .io import load_zarr, TorchZarrStore
@@ -20,7 +20,14 @@ class ZarrExplorerWidget(QWidget):
 
         # UI Controls
         self.btn_open = QPushButton("Open Zarr Store")
-        self.btn_open.clicked.connect(self._on_open_clicked)
+        self.btn_open.setToolTip("Open a Zarr directory or zipped Zarr file")
+        
+        # Add a menu to allow explicit selection of folder or zip file
+        self.open_menu = QMenu(self)
+        self.open_menu.addAction("Open Folder...", self._on_open_folder_clicked)
+        self.open_menu.addAction("Open Zip File...", self._on_open_zip_clicked)
+        self.btn_open.setMenu(self.open_menu)
+        
         self.layout.addWidget(self.btn_open)
 
         self.label_path = QLabel("No store loaded")
@@ -50,8 +57,15 @@ class ZarrExplorerWidget(QWidget):
         
         self.setMinimumWidth(150)
 
-    def _on_open_clicked(self):
-        path = QFileDialog.getExistingDirectory(self, "Select Zarr Store")
+    def _on_open_folder_clicked(self):
+        path = QFileDialog.getExistingDirectory(self, "Select Zarr Store Directory")
+        if path:
+            self.load_path(path)
+
+    def _on_open_zip_clicked(self):
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Select Zarr Zip File", "", "Zip Files (*.zip);;All Files (*)"
+        )
         if path:
             self.load_path(path)
 
